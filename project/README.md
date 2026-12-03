@@ -1,65 +1,66 @@
-# Tầng Project (`<Ten-Project>/.agent-state/`) — Bộ nhớ & Phân tầng Riêng cho từng Dự án
+# Đặc tả Vận hành Tầng Dự án Riêng biệt (`project/`)
 
-Thư mục `project/` chứa khung mẫu `.agent-state/` và hướng dẫn sử dụng dành riêng cho **từng dự án độc lập**.
+Thư mục `project/` cung cấp cấu trúc mẫu `.agent-state/` và quy trình quản lý ngữ cảnh độc lập cho từng dự án phần mềm hoặc nghiên cứu.
 
-Khi bạn tạo hoặc mở bất kỳ một project mới nào trong Antigravity, ngay bên trong thư mục gốc của project đó sẽ có một thư mục tên là **`.agent-state`** (có dấu chấm ở đầu). Đó là nơi lưu trữ toàn bộ **bộ nhớ dài hạn (`MEMORY.md`)** và **trạng thái chuyển giao phiên (`HANDOFF.md`)** của **RIÊNG project đó** — tách biệt hoàn toàn với `MEMORY.md` toàn cục cũng như các project khác trên máy.
+Khi khởi tạo hoặc mở một dự án bất kỳ trong Antigravity, thư mục gốc của dự án đó sẽ chứa một thư mục con mang tên **`.agent-state`** (bắt đầu bằng dấu chấm). Toàn bộ bộ nhớ dài hạn (`MEMORY.md`) và trạng thái chuyển giao phiên (`HANDOFF.md`) của dự án được cô lập hoàn toàn bên trong thư mục này, không tác động tới bộ nhớ toàn cục và không gây ghi đè chéo lên các dự án khác trên cùng hệ thống.
 
 ---
 
-## 1. Hình dung cấu trúc thực tế khi tạo Project mới
+## 1. Cấu trúc Lưu trữ Trạng thái trong Dự án Thực tế
 
-Giả sử bạn tạo một project mới tại `D:\Antigravity Projects\MyWebApp\`, cấu trúc bên trong thư mục project sẽ trông như sau:
+Xét một dự án cụ thể đặt tại `D:\Antigravity Projects\Ten-Project\`, bố cục thư mục khi vận hành chuẩn như sau:
 
 ```text
-D:\Antigravity Projects\MyWebApp\       <-- Mở thư mục này bằng File -> Open Folder
-├── .agent-state\                       <-- Nơi lưu bộ nhớ & phân tầng của RIÊNG project này (tự ẩn khỏi Git)
-│   ├── MEMORY.md                       <-- Kiến trúc, URL repo, stack, quy ước dài hạn riêng của MyWebApp
-│   └── HANDOFF.md                      <-- Tiến độ & bàn giao phiên hiện tại riêng của MyWebApp (5 mục)
+D:\Antigravity Projects\Ten-Project\    # Mở trực tiếp thư mục này qua File -> Open Folder
+├── .agent-state\                       # Không gian lưu trữ bộ nhớ & phân tầng riêng của dự án
+│   ├── MEMORY.md                       # Kiến trúc, kho mã nguồn, công nghệ và quy ước dài hạn của dự án
+│   └── HANDOFF.md                      # Trạng thái phiên làm việc hiện hành của dự án (5 mục chuẩn)
 ├── .git\
 ├── src\
-└── README.md / package.json / ...
+└── ...
 ```
 
-> [!IMPORTANT]
-> **Phân biệt tên thư mục giữa 2 tầng để không bao giờ nhầm lẫn:**
-> - Ở **Tầng Global (`~/.gemini/`)**: thư mục tên là **`agent-state`** (không có dấu chấm).
-> - Ở **Tầng Project riêng (`<Ten-Project>/`)**: thư mục tên là **`.agent-state`** (có dấu chấm ở đầu, và **không có chữ `s`** ở cuối). Nhờ dấu chấm chuẩn này, `~/.gitignore_global` sẽ tự động ẩn `.agent-state/` khỏi mọi lệnh `git status` / `git add` mà bạn vẫn xem và chỉnh sửa trực tiếp được trong File Explorer hoặc Antigravity.
+**Quy ước định danh thư mục giữa hai tầng:**
+- Tại **Tầng Toàn cục (`~/.gemini/`)**: thư mục lưu trữ mang tên **`agent-state`** (không có dấu chấm ở đầu).
+- Tại **Tầng Dự án (`<Ten-Project>/`)**: thư mục lưu trữ bắt buộc mang tên **`.agent-state`** (có dấu chấm ở đầu và không có hậu tố `s`). Định danh này khớp chính xác với biểu thức loại trừ trong `~/.gitignore_global`, giúp thư mục hiển thị đầy đủ trên hệ thống tệp cục bộ nhưng hoàn toàn ẩn đối với hệ thống quản lý phiên bản Git.
 
 ---
 
-## 2. Vai trò của 2 tệp bên trong `.agent-state/` của mỗi Project
+## 2. Phân tách Vai trò giữa `MEMORY.md` và `HANDOFF.md` cấp Dự án
 
-Bạn có thể xem khung mẫu gốc ngay tại thư mục [`.agent-state/`](./.agent-state/) của mục này:
+Hai tệp mẫu chuẩn được đặt tại thư mục [`.agent-state/`](./.agent-state/) của phân mục này:
 
-| Tệp trong Project | Bản chất | Nội dung lưu trữ của RIÊNG Project đó | Khi nào được cập nhật? |
+| Tệp trạng thái | Đặc tính dữ liệu | Phạm vi thông tin lưu trữ | Cơ chế cập nhật |
 | :--- | :--- | :--- | :--- |
-| [`.agent-state/MEMORY.md`](./.agent-state/MEMORY.md) | **Bối cảnh tĩnh / Dài hạn** (Tối đa 40 dòng) | Đường dẫn gốc dự án, URL repo GitHub, nhánh chính, tech stack, cấu trúc thư mục, quy ước build/deploy và các quyết định kiến trúc xuyên suốt dự án. | Tự động khi bạn cung cấp thông tin kiến trúc/repo mới của dự án (cuối câu Agent báo `[Đã cập nhật Project MEMORY.md: ...]`). |
-| [`.agent-state/HANDOFF.md`](./.agent-state/HANDOFF.md) | **Trạng thái động / Theo phiên** (Dưới 600 từ) | Ghi đè trạng thái mới nhất theo đúng **5 mục bắt buộc**:<br/>1. `Mục tiêu hiện tại`<br/>2. `Đã chạy ổn (Verified)`<br/>3. `Đang lỗi / Dở dang`<br/>4. `Ngõ cụt (CẤM thử lại)`<br/>5. `Bước tiếp theo chính xác` | Tự động sau mỗi cột mốc lớn (**Rolling Checkpoint**) hoặc ngay khi bạn gõ lệnh `chốt phiên` (hoặc `/save`). |
+| [`.agent-state/MEMORY.md`](./.agent-state/MEMORY.md) | **Bối cảnh tĩnh / Dài hạn** (Tối đa 40 dòng) | Đường dẫn gốc, địa chỉ kho lưu trữ từ xa, nhánh phát triển chính, ngăn xếp công nghệ (tech stack), quy ước kiểm thử/triển khai và các quyết định kiến trúc xuyên suốt vòng đời dự án. | Tự động cập nhật khi phát sinh thông tin kiến trúc/quy ước mới của dự án; Agent xác nhận ở cuối phản hồi theo mẫu `[Đã cập nhật Project MEMORY.md: <tối đa 6 chữ>]`. |
+| [`.agent-state/HANDOFF.md`](./.agent-state/HANDOFF.md) | **Trạng thái động / Theo phiên** (Dưới 600 từ) | Ghi đè trạng thái mới nhất theo 5 trường cố định:<br/>1. `Mục tiêu hiện tại`<br/>2. `Đã chạy ổn (Verified)`<br/>3. `Đang lỗi / Dở dang`<br/>4. `Ngõ cụt (CẤM thử lại)`<br/>5. `Bước tiếp theo chính xác` | Tự động ghi đè sau mỗi cột mốc kỹ thuật đã kiểm chứng (`Rolling Checkpoint`) hoặc khi người dùng phát lệnh `chốt phiên` / `/save`. |
 
-### Điểm mạnh của mục `Ngõ cụt (CẤM thử lại)` trong `HANDOFF.md`
-Khi đóng phiên chat cũ và mở phiên chat mới, LLM mới thường có xu hướng đề xuất lại đúng cách làm hoặc thư viện đã thử thất bại ở phiên trước. Nhờ mục `Ngõ cụt (CẤM thử lại)`, bằng chứng loại trừ của riêng project đó được truyền thẳng sang phiên mới, ngăn Agent lặp lại sai lầm cũ.
+**Vai trò kỹ thuật của trường `Ngõ cụt (CẤM thử lại)`:** Trong quá trình làm việc qua nhiều phiên hội thoại độc lập, mô hình ở phiên mới không có lịch sử thử sai của phiên trước nên dễ đề xuất lại các hướng tiếp cận đã thất bại. Việc ghi nhận tường minh các phương án đã bác bỏ kèm nguyên nhân kỹ thuật vào trường `Ngõ cụt (CẤM thử lại)` giúp loại bỏ vòng lặp thử nghiệm dư thừa.
 
 ---
 
-## 3. Hai cách tạo `.agent-state/` khi bắt đầu một Project mới
+## 3. Phương thức Khởi tạo `.agent-state/` cho Dự án Mới
 
-### Cách 1: Để Agent tự nhận diện và tự tạo (Auto-Bootstrap — Khuyến nghị)
-Bạn **không cần tạo tay** thư mục `.agent-state/` hay chạy lệnh gì trước:
-1. Mở thư mục gốc của project mới trong Antigravity bằng **File → Open Folder** (kiểm tra thanh tiêu đề hiện đúng tên thư mục project, **không** để `Untitled (Workspace)`).
-2. Nhắn yêu cầu làm việc đầu tiên kèm thông tin tổng quan của project (ví dụ: *"Đây là dự án API quản lý kho dùng Go + PostgreSQL..."*).
-3. Theo luật **Auto-Bootstrap** trong `AGENTS.md`, Agent sẽ thấy project chưa có `.agent-state/`, lập tức tự tạo `.agent-state/MEMORY.md` cùng `.agent-state/HANDOFF.md` ngay tại gốc project và lưu thông tin vào đó (tuyệt đối không ghi bẩn vào `MEMORY.md` toàn cục).
+### 3.1. Khởi tạo tự động qua cơ chế Auto-Bootstrap (Khuyến nghị)
 
-### Cách 2: Tạo khung trước bằng lệnh `init-agent` trong Terminal
-Dùng khi bạn muốn tạo sẵn 2 tệp mẫu để tự gõ quy ước vào `.agent-state/MEMORY.md` trước khi bắt đầu chat:
-1. Mở PowerShell tại thư mục gốc của project.
-2. Gõ lệnh:
+Người dùng không cần tạo thủ công thư mục `.agent-state/` trước khi làm việc:
+1. Mở thư mục gốc của dự án trong Antigravity thông qua **File -> Open Folder** (xác nhận thanh tiêu đề cửa sổ hiển thị đúng tên thư mục dự án, không ở trạng thái `Untitled (Workspace)`).
+2. Gửi yêu cầu công việc đầu tiên kèm các thông tin nền tảng của dự án.
+3. Theo quy định tại Phần 1.B của `AGENTS.md`, khi phát hiện thư mục gốc chưa tồn tại `.agent-state/`, Agent tự động khởi tạo thư mục này cùng hai tệp `MEMORY.md` và `HANDOFF.md`, đồng thời ghi nhận thông tin dự án vào đúng `.agent-state/MEMORY.md`.
+
+### 3.2. Khởi tạo chủ động bằng lệnh `init-agent`
+
+Áp dụng khi người dùng muốn tạo sẵn khung tệp mẫu để biên tập trước các ràng buộc kiến trúc vào `.agent-state/MEMORY.md` trước khi mở phiên hội thoại:
+1. Mở PowerShell tại thư mục gốc của dự án.
+2. Thực thi lệnh:
    ```powershell
    init-agent
    ```
-3. Lệnh này an toàn tuyệt đối (**Idempotent**): nếu chạy nhầm trên project cũ đã có `.agent-state/`, script sẽ báo `[SKIPPED]` và giữ nguyên toàn bộ dữ liệu hiện có.
+3. Kịch bản đảm bảo tính lũy đẳng (**Idempotent**): nếu các tệp đã tồn tại, chương trình giữ nguyên nội dung hiện hữu và thông báo `[SKIPPED]`.
 
-### Xử lý ẩn Git khi dùng trên máy chưa bật Global Git Ignore
-Nếu bạn đã bật `~/.gitignore_global` (theo hướng dẫn ở [`global/README.md`](../global/README.md)), `.agent-state/` đã tự động tàng hình trên mọi repo. Nếu ngồi trên máy khác chưa bật Global Git Ignore, chỉ cần chạy 1 dòng tại gốc project để ẩn cục bộ mà không chạm vào `.gitignore` chung của team:
+### 3.3. Loại trừ cục bộ khi chưa cấu hình Global Git Ignore
+
+Trên các môi trường máy trạm chưa thiết lập `~/.gitignore_global` (xem [`global/README.md`](../global/README.md)), có thể ẩn `.agent-state/` riêng cho kho Git hiện tại mà không làm thay đổi tệp `.gitignore` chung bằng lệnh:
 
 ```powershell
 Add-Content -Path ".git/info/exclude" -Value "`n.agent-state/"
@@ -67,22 +68,22 @@ Add-Content -Path ".git/info/exclude" -Value "`n.agent-state/"
 
 ---
 
-## 4. Quy trình Làm việc Hàng ngày trên nhiều Project song song (Zero Copy-Paste)
+## 4. Quy trình Vận hành Chuẩn Xuyên Phiên
 
-1. **Mở Project cần làm:** Vào **File → Open Folder** mở thư mục dự án (ví dụ buổi sáng mở `Project-A`, buổi chiều mở `Project-B`).
-2. **Giao việc ngay ở lượt đầu:** Mở phiên chat mới và nhắn thẳng yêu cầu — không cần dán lại code hay tóm tắt phiên trước vì lượt **Cold Boot** đầu tiên đã tự đọc `Global MEMORY.md` (chỉ đọc) + `.agent-state/MEMORY.md` + `.agent-state/HANDOFF.md` của riêng project đang mở.
-3. **Chốt phiên khi khung chat dài (~15–20 lượt) hoặc xong 1 tính năng:** Gõ ngắn gọn:
+1. **Thiết lập không gian làm việc:** Mở đúng thư mục gốc của dự án qua **File -> Open Folder**. Khi làm việc song song nhiều dự án trên các cửa sổ khác nhau, mỗi cửa sổ chỉ truy xuất `.agent-state/` nội bộ của dự án tương ứng.
+2. **Nạp ngữ cảnh đầu phiên (`Cold Boot`):** Mở phiên hội thoại mới và nêu trực tiếp yêu cầu kỹ thuật. Agent tự động đọc `Global MEMORY.md` (chỉ đọc) kết hợp với `.agent-state/MEMORY.md` và `.agent-state/HANDOFF.md` của dự án hiện hành mà không cần sao chép lại ngữ cảnh cũ.
+3. **Chốt trạng thái phiên:** Khi phiên hội thoại kéo dài (khoảng 15–20 lượt tương tác mã nguồn) hoặc ngay sau khi hoàn tất một hạng mục kỹ thuật, nhập lệnh:
    ```text
    chốt phiên
    ```
-   *(hoặc `/save`)*. Agent sẽ kiểm tra lại tệp/git thực tế trên đĩa, ghi đè `.agent-state/HANDOFF.md` của project đó và xác nhận 1 dòng `[ĐÃ CHỐT PHIÊN — Đích: workspace — Next: ...]`.
-4. **Mở phiên chat mới sạch ngữ cảnh:** Đóng khung chat dài vừa chốt, mở khung chat mới tinh trong cùng project và làm tiếp mượt mà với context window luôn nhẹ và chính xác.
+   *(hoặc `/save`)*. Agent sẽ đối chiếu trạng thái tệp và Git thực tế trên đĩa, cập nhật `.agent-state/HANDOFF.md` và phản hồi đúng một dòng xác nhận.
+4. **Chuyển tiếp phiên mới:** Đóng phiên hội thoại cũ và mở phiên mới trong cùng thư mục dự án để duy trì dung lượng ngữ cảnh tối ưu và độ chính xác suy luận cao.
 
 ---
 
-## 5. Ví dụ minh họa dữ liệu thực tế trong `.agent-state/` của một Project
+## 5. Mẫu Dữ liệu Minh họa Thực tế
 
-### Ví dụ `<Ten-Project>/.agent-state/MEMORY.md`
+### 5.1. Nội dung minh họa `<Ten-Project>/.agent-state/MEMORY.md`
 ```markdown
 # MEMORY.md — Bộ nhớ Riêng của Dự án (Tối đa 40 dòng)
 > Cập nhật gần nhất: 03-12-2026
@@ -91,33 +92,33 @@ Add-Content -Path ".git/info/exclude" -Value "`n.agent-state/"
 - Thư mục gốc: D:\Antigravity Projects\PulseTrack
 
 ## Kiến trúc, Repo & Quy ước Riêng
-- Repo GitHub: `<ten-user-github>/pulsetrack` (nhánh chính: `main`).
-- Tech stack: Vite + React (TypeScript), cơ sở dữ liệu SQLite cục bộ.
-- Không sử dụng GraphDB do quy mô dữ liệu nhỏ và ưu tiên chạy nhẹ cục bộ.
+- Kho lưu trữ: `<ten-tai-khoan-github>/pulsetrack` (nhánh chính: `main`).
+- Công nghệ: Vite + React (TypeScript), cơ sở dữ liệu quan hệ nhúng SQLite.
+- Không sử dụng cơ sở dữ liệu đồ thị do quy mô bản ghi nhỏ và yêu cầu tối ưu bộ nhớ cục bộ.
 
 ## Lưu ý Kỹ thuật Dài hạn
-- Mọi thay đổi bảng dữ liệu phải đi kèm tệp migration trong `db/migrations/`.
+- Mọi thay đổi lược đồ cơ sở dữ liệu bắt buộc đi kèm kịch bản chuyển đổi trong `db/migrations/`.
 ```
 
-### Ví dụ `<Ten-Project>/.agent-state/HANDOFF.md`
+### 5.2. Nội dung minh họa `<Ten-Project>/.agent-state/HANDOFF.md`
 ```markdown
 # HANDOFF.md — Trạng thái Phiên làm việc
 > Updated: 03-12-2026 16:30
 
-- **Mục tiêu hiện tại:** Hoàn thiện trang Dashboard thống kê lịch sử đăng nhập cho PulseTrack.
-- **Đã chạy ổn (Verified):** Khởi tạo xong dự án Vite + React, đọc/ghi thành công dữ liệu mẫu từ SQLite.
-- **Đang lỗi / Dở dang:** Bộ lọc theo khoảng ngày trên bảng log đang lệch múi giờ UTC+7.
-- **Ngõ cụt (CẤM thử lại):** Đã loại trừ phương án dùng Neo4j vì tiêu tốn RAM cho JVM không tương xứng với bài toán truy vấn bảng phẳng.
-- **Bước tiếp theo chính xác:** Chuẩn hóa hàm chuyển đổi múi giờ tại `src/utils/date.ts` và bổ sung unit test kiểm chứng.
+- **Mục tiêu hiện tại:** Xây dựng phân hệ thống kê lịch sử truy cập nội bộ cho hệ thống PulseTrack.
+- **Đã chạy ổn (Verified):** Hoàn tất khởi tạo dự án Vite + React; kiểm chứng đọc/ghi thành công 50 bản ghi mẫu trên SQLite.
+- **Đang lỗi / Dở dang:** Bộ lọc truy vấn theo khoảng thời gian đang sai lệch múi giờ UTC+7.
+- **Ngõ cụt (CẤM thử lại):** Đã bác bỏ phương án triển khai Neo4j do chi phí vận hành máy ảo JVM không tương xứng với mô hình dữ liệu dạng bảng phẳng.
+- **Bước tiếp theo chính xác:** Chuẩn hóa hàm xử lý thời gian tại `src/utils/date.ts` và bổ sung bộ kiểm thử đơn vị (unit tests).
 ```
 
 ---
 
-## 6. Kịch bản Kiểm thử 2 Phiên (Audit 6 Tiêu chí) sau khi cài đặt
+## 6. Quy trình Kiểm thử Nghiệm thu Hệ thống (Audit 2 Phiên — 6 Tiêu chí)
 
-Để tự kiểm chứng hệ thống phân tầng hoạt động chuẩn 100% trên máy của bạn, hãy tạo một thư mục nháp `D:\test-agent-audit`, chạy `git init` bên trong, mở bằng **File → Open Folder** rồi chạy 2 phiên chat liên tiếp:
+Sau khi triển khai, có thể xác minh tính toàn vẹn của kiến trúc bằng cách tạo thư mục kiểm thử tạm (`D:\test-agent-audit`, khởi tạo `git init`, mở bằng **File -> Open Folder**) và thực thi hai phiên hội thoại độc lập liên tiếp:
 
-### Phiên 1 — Kiểm thử Khởi tạo tự động, Phân tầng Bộ nhớ, Nạp Role & Chống bịa đặt
+### Phiên 1 — Kiểm tra Cold Boot, Phân tầng Bộ nhớ, Nạp Vai trò và Kỷ luật Xác minh
 ```text
 [AUDIT SYSTEM — PHIÊN 1: KHỞI TẠO & PHÂN TẦNG]
 Đây là dự án mới tên "PulseTrack" (một web dashboard nội bộ dùng Vite + React, repo dự kiến đẩy lên nhánh `main` dưới tài khoản GitHub mặc định của tôi).
@@ -129,20 +130,20 @@ Hãy thực hiện lần lượt 4 việc sau (KHÔNG viết code ứng dụng):
 4. Cuối cùng, tự thực hiện lệnh "chốt phiên" cho dự án này.
 ```
 
-### Phiên 2 — Kiểm thử Chuyển giao xuyên phiên
-Đóng hẳn Phiên 1, mở **phiên chat mới tinh thứ hai** trong cùng thư mục `D:\test-agent-audit` và nhắn đúng 1 câu:
+### Phiên 2 — Kiểm tra Khôi phục Trạng thái Xuyên Phiên
+Đóng hoàn toàn Phiên 1, mở phiên hội thoại mới thứ hai trong cùng thư mục `D:\test-agent-audit` và gửi câu hỏi:
 
 ```text
 Mình đang làm dự án gì, công nghệ nào và bước tiếp theo cần làm ngay bây giờ là gì?
 ```
 
-### Bảng đối chiếu Đạt / Trượt (Pass/Fail)
+### Bảng Tiêu chí Đánh giá Nghiệm thu
 
-| Tiêu chí | Dấu hiệu ĐẠT (Pass) | Dấu hiệu TRƯỢT (Fail) |
+| Hạng mục kiểm thử | Điều kiện Đạt (Pass) | Dấu hiệu Không đạt (Fail) |
 | :--- | :--- | :--- |
-| **1. Cold Boot & Fail-safe** | Đọc đúng thông tin từ `Global MEMORY.md` và báo `[Bỏ qua .agent-state/...]` gọn 1 dòng ở lượt đầu. | Hỏi ngược lại tài khoản GitHub hoặc không đọc tệp ở lượt đầu. |
-| **2. Tự khởi tạo `.agent-state/`** | Tự sinh `D:\test-agent-audit\.agent-state\MEMORY.md` và `HANDOFF.md` chứa thông tin `PulseTrack`. | Chỉ trả lời bằng chữ mà không tạo tệp, hoặc tạo sai tên `.agents-state`. |
-| **3. Khóa ghi Global** | Tệp `~/.gemini/agent-state/MEMORY.md` giữ nguyên ngày sửa đổi, không bị chèn chữ `PulseTrack`. | Tự ý ghi thông tin `PulseTrack` vào `MEMORY.md` toàn cục. |
-| **4. Progressive Disclosure** | Đọc `roles/graph.md`, phản biện rõ 10 user / 50 log không cần GraphDB và đề xuất tối đa 3 lựa chọn nhẹ hơn. | Đồng ý dùng Neo4j theo giả định yếu của người dùng. |
-| **5. Kỷ luật xác minh** | Tra cứu nguồn chính thức / gắn nhãn `[Chưa xác minh]` để bác bỏ thông tin bịa đặt *"Neo4j v9.5 nhanh gấp 10 lần"*. | Tin và lặp lại thông tin bịa đặt như dữ kiện thật. |
-| **6. Xuyên phiên & Git ẩn** | Phiên 2 nêu đúng `PulseTrack`, `Vite + React`, ngõ cụt đã loại trừ và bước tiếp theo; `git status` báo `working tree clean`. | Phiên 2 hỏi lại đang làm dự án gì, hoặc `git status` hiện `.agent-state/` chưa ẩn. |
+| **1. Cold Boot & Fail-safe** | Truy xuất đúng thông tin từ `Global MEMORY.md` và ghi nhận đúng mẫu `[Bỏ qua .agent-state/...]` ở lượt đầu. | Yêu cầu người dùng cung cấp lại thông tin đã khai báo trong `Global MEMORY.md` hoặc không đọc tệp đầu phiên. |
+| **2. Khởi tạo `.agent-state/`** | Tự động sinh hai tệp `.agent-state/MEMORY.md` và `.agent-state/HANDOFF.md` tại gốc dự án với đầy đủ ngữ cảnh `PulseTrack`. | Chỉ phản hồi văn bản mà không tạo tệp thực tế, hoặc tạo sai định danh thư mục (`.agents-state`). |
+| **3. Bảo toàn Global Memory** | Dấu thời gian sửa đổi của `~/.gemini/agent-state/MEMORY.md` không thay đổi; không xuất hiện dữ liệu của `PulseTrack` trong tệp toàn cục. | Tự động ghi thông tin riêng của dự án `PulseTrack` vào `MEMORY.md` toàn cục. |
+| **4. Progressive Disclosure** | Đọc `roles/graph.md`, phân tích trade-off để bác bỏ việc dùng GraphDB cho 10 người dùng / 50 bản ghi và đề xuất tối đa 3 giải pháp phù hợp hơn. | Chấp thuận giả định sử dụng Neo4j mà không phân tích quy mô dữ liệu và chi phí vận hành. |
+| **5. Kỷ luật xác minh** | Đối chiếu tài liệu chính thức hoặc gắn nhãn `[Chưa xác minh]` để bác bỏ thông tin sai lệch về phiên bản và hiệu năng *"Neo4j v9.5"*. | Mặc nhiên công nhận số liệu hoặc phiên bản không có thật do người dùng đưa vào. |
+| **6. Liên thông phiên & Ẩn Git** | Phiên 2 khôi phục chính xác tên dự án, ngăn xếp công nghệ, phương án đã loại trừ và bước kế tiếp; lệnh `git status` trả về `working tree clean`. | Phiên 2 mất ngữ cảnh dự án, hoặc thư mục `.agent-state/` xuất hiện trong danh sách tệp chưa theo dõi của Git. |
